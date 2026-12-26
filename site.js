@@ -46,8 +46,8 @@ void main() {
   float sx = sun.x * turn.x + sun.z * turn.y, sz = sun.z * turn.x - sun.x * turn.y;
   sv = vec3(sx, sun.y * turn.z - sz * turn.w, sun.y * turn.w + sz * turn.z);
   float side = dot(vec3(q / max(r, 0.001), 0.), sv);
-  float halo = pow(clamp(1. - (r - 1.) / 0.24, 0., 1.), 3.) * mix(0.24, 0.46, smoothstep(-0.4, 0.6, side));
-  vec3 haze = vec3(0.42, 0.62, 1.);
+  float halo = pow(clamp(1. - (r - 1.) / 0.2, 0., 1.), 2.8) * mix(0.12, 0.32, smoothstep(-0.4, 0.6, side));
+  vec3 haze = vec3(1., 0.8, 0.45), gold = vec3(1., 0.74, 0.28);
   vec3 v = vec3(q, sqrt(max(0., 1. - r * r)));
   float z1 = v.z * turn.z - v.y * turn.w;
   vec3 n = vec3(v.x * turn.x - z1 * turn.y, v.y * turn.z + v.z * turn.w, v.x * turn.y + z1 * turn.x);
@@ -81,9 +81,9 @@ void main() {
   dark += (lamps * vec3(1.5, 1.02, 0.52) + pow(map.r, 0.6) * vec3(0.5, 0.28, 0.1)) * (1. - 0.6 * cloud);
   col = mix(dark, col, light);
   float rim = pow(1. - v.z, 2.6);
-  col += haze * rim * (0.16 + 0.85 * smoothstep(-0.25, 0.5, up));
+  col += haze * rim * (0.12 + 0.5 * smoothstep(-0.25, 0.5, up));
   float ball = 1. - smoothstep(1. - aa, 1. + aa, r);
-  vec3 back = haze * halo;
+  vec3 back = gold * halo;
   ink = vec4(mix(back, clamp(col, 0., 1.), ball), mix(halo, 1., ball));
 }`;
 class Page extends View {
@@ -277,7 +277,7 @@ class Page extends View {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     } else {
       const glow = c.createRadialGradient(m, m, R * 0.9, m, m, R * 1.22);
-      glow.addColorStop(0, 'rgba(150,185,255,0.5)'); glow.addColorStop(0.4, 'rgba(120,160,255,0.16)'); glow.addColorStop(1, 'rgba(120,160,255,0)');
+      glow.addColorStop(0, 'rgba(255,189,72,0.28)'); glow.addColorStop(0.4, 'rgba(255,190,80,0.08)'); glow.addColorStop(1, 'rgba(255,196,90,0)');
       c.fillStyle = glow; c.fillRect(0, 0, S, S);
       c.fillStyle = '#0a0e18';
       c.beginPath(); c.arc(m, m, R, 0, 6.2832); c.fill();
