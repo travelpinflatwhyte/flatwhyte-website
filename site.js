@@ -319,7 +319,7 @@ class Page extends View {
     line(0, last, 1.6, 'rgba(255,255,255,0.45)', 'rgba(11,98,214,0.35)');
     line(0, a, 3, '#ffffff', '#0b62d6');
     if (shown(pos) && shown(q[a])) { c.strokeStyle = past(pos) ? '#0b62d6' : '#ffffff'; c.beginPath(); c.moveTo(q[a][0], q[a][1]); c.lineTo(pos[0], pos[1]); c.stroke(); }
-    c.font = '600 ' + 15 * size + 'px Inter, sans-serif';
+    c.font = '600 ' + 15 * size + 'px Raleway, sans-serif';
     c.textAlign = 'center';
     [[q[0], leg.from], [q[last], leg.to]].forEach(([o, name]) => {
       if (o[2] < 0.12) return;
@@ -441,6 +441,9 @@ page.globe = document.getElementById('globe');
 page.earth = document.getElementById('earth');
 page.chip = document.getElementById('trip-news');
 page.map = document.getElementById('pin-map');
+page.scene = document.getElementById('journey');
+page.stage = document.getElementById('journey-stage');
+page.card = document.getElementById('journey-news');
 document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => page.go(Number(b.dataset.step))));
 document.getElementById('leave').addEventListener('input', (e) => {
   page.setState({ leave: Number(e.target.value) });
