@@ -1,20 +1,14 @@
 /* Flatwhyte home page. Plain JavaScript: no libraries and no build step. */
 
-// Writes the page's changing values into elements marked data-text and data-set.
+// Writes the page's changing values into elements marked data-text.
 class View {
   setState(next) { Object.assign(this.state, next); this.render(); }
   render() {
     const all = this.values();
-    const read = (path) => path.split('.').reduce((o, k) => o[k], all);
-    this.slots = this.slots || [...document.querySelectorAll('[data-text],[data-set]')];
+    this.slots = this.slots || [...document.querySelectorAll('[data-text]')];
     for (const el of this.slots) {
-      if (el.dataset.text) { const v = String(read(el.dataset.text)); if (el.textContent !== v) el.textContent = v; }
-      if (el.dataset.set) for (const pair of el.dataset.set.split(';')) {
-        const [name, path] = pair.split('=');
-        const v = String(read(path));
-        if (name[0] === '.') el.style.setProperty(name.slice(1), v);
-        else if (el.getAttribute(name) !== v) el.setAttribute(name, v);
-      }
+      const v = String(all[el.dataset.text]);
+      if (el.textContent !== v) el.textContent = v;
     }
   }
 }
@@ -90,7 +84,7 @@ void main() {
   ink = vec4(mix(back, clamp(col, 0., 1.), ball), mix(halo, 1., ball));
 }`;
 class Page extends View {
-  state = { i: 2, t: 0.5, leave: 1260, leg: 0, step: 0 };
+  state = { leg: 0, step: 0 };
 
   isLand(lat, lon) {
     const r = Math.round((83 - lat) / 2);
@@ -159,9 +153,8 @@ class Page extends View {
       g.addEventListener('pointerup', this.up);
       g.addEventListener('pointercancel', this.up);
     }
-    this.size = new ResizeObserver(() => this.drawMap());
-    if (this.map) this.size.observe(this.map);
-    this.drawMap();
+    this.size = new ResizeObserver(() => this.drawGlobe());
+    if (this.globe) this.size.observe(this.globe);
     this.wake();
     this.loadEarth();
   }
@@ -352,87 +345,12 @@ class Page extends View {
     }
   }
 
-  drawMap() {
-    const cv = this.map;
-    if (!cv || !cv.clientWidth) return;
-    const W = cv.clientWidth, H = W / 2.3, dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = W * dpr; cv.height = H * dpr;
-    const c = cv.getContext('2d');
-    c.scale(dpr, dpr);
-    const k = W / 330, X = (lon) => (lon + 150) * k, Y = (lat) => (80 - lat) * k * 1.08;
-    c.fillStyle = '#b9bcc4';
-    const step = 4;
-    for (let lat = 77; lat > -57; lat -= step / 1.08) for (let lon = -148; lon < 180; lon += step) {
-      if (this.isLand(lat, lon)) { c.beginPath(); c.arc(X(lon), Y(lat), k * 1.3, 0, 6.2832); c.fill(); }
-    }
-    const s = Math.max(7, W / 62);
-    [[28.6, 77.2], [51.5, -0.1], [1.35, 103.8], [-33.9, 151.2], [40.7, -74], [-13.2, -72.5], [-1.3, 36.8]].forEach((p) => {
-      const x = X(p[1]), y = Y(p[0]);
-      c.fillStyle = '#0b62d6';
-      c.beginPath(); c.moveTo(x, y);
-      c.bezierCurveTo(x - s * 0.3, y - s * 0.7, x - s, y - s, x - s, y - s * 1.8);
-      c.arc(x, y - s * 1.8, s, Math.PI, 0);
-      c.bezierCurveTo(x + s, y - s, x + s * 0.3, y - s * 0.7, x, y);
-      c.fill();
-      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y - s * 1.8, s * 0.38, 0, 6.2832); c.fill();
-    });
-  }
-
-  go(n) {
-    cancelAnimationFrame(this.hop);
-    const from = this.state.t, to = n / 4;
-    if (!this.quiet || this.quiet.matches) { this.setState({ i: n, t: to }); return; }
-    this.setState({ i: n });
-    let start = 0;
-    const tick = (now) => {
-      if (!start) start = now;
-      const u = Math.min(1, (now - start) / 550), e = 1 - Math.pow(1 - u, 3);
-      this.setState({ t: from + (to - from) * e });
-      if (u < 1) this.hop = requestAnimationFrame(tick);
-    };
-    this.hop = requestAnimationFrame(tick);
-  }
-
   values() {
-    const data = [
-      ['In the cab', 'They’ve left for the airport.'],
-      ['At the airport', 'They’ve reached the airport.'],
-      ['Security done', 'They’re through security.'],
-      ['On board', 'They’re on the plane. Follow it on the live map.'],
-      ['Landed', 'They’ve landed.']
-    ];
-    const { i, t, leave, leg, step } = this.state;
+    const { leg, step } = this.state;
     const trips = ['Delhi to London', 'London to New York', 'New York to San Francisco', 'San Francisco to Tokyo', 'Tokyo to Singapore', 'Singapore to Delhi'];
-    // Example trip: departs 11:55 PM (1435), check-in closes 11:10 PM (1390), 45 minute drive.
-    const clock = (m) => ((Math.floor(m / 60) + 11) % 12 + 1) + ':' + String(m % 60).padStart(2, '0');
-    const arrive = leave + 45, spare = 1435 - arrive, slack = 1390 - arrive;
-    const feel = slack >= 80 ? ['Relaxed. No rushing.', '#a9caff'] : slack >= 40 ? ['Comfortable.', '#a9caff'] : slack >= 0 ? ['Tight. Check-in closes at 11:10.', '#ffc56b'] : ['Too late. Check-in has closed.', '#ff8f7d'];
-    const share = (m) => (m / 205 * 100) + '%';
-    const at = (u) => ({ x: 20 + 600 * u, y: 230 * (1 - u) * (1 - u) - 340 * u * (1 - u) + 230 * u * u });
-    const p = at(t);
     return {
       tripName: trips[leg],
-      tripNews: ['Through security', 'On board', 'In the air', HOME_NEWS[leg]][step],
-      leave,
-      leaveAt: clock(leave),
-      arriveAt: clock(arrive),
-      spare: Math.floor(spare / 60) + 'h ' + (spare % 60) + 'm',
-      mood: feel[0],
-      moodInk: feel[1],
-      wWait: share(leave - 1230),
-      wDrive: share(45),
-      wBuffer: share(spare),
-      message: data[i][1],
-      px: p.x,
-      py: p.y,
-      trail: 'M20 230Q' + (20 + 300 * t) + ' ' + (230 - 400 * t) + ' ' + p.x + ' ' + p.y,
-      nodes: data.map((d, n) => ({ ...at(n / 4), fill: n / 4 <= t + 0.001 ? '#0b62d6' : '#c9cbd1' })),
-      steps: data.map((d, n) => ({
-        label: d[0],
-        on: n === i,
-        ink: n === i ? '#ffffff' : '#1d1d1f',
-        fill: n === i ? '#1d1d1f' : 'transparent'
-      }))
+      tripNews: ['Through security', 'On board', 'In the air', HOME_NEWS[leg]][step]
     };
   }
 }
@@ -441,13 +359,4 @@ const page = new Page();
 page.globe = document.getElementById('globe');
 page.earth = document.getElementById('earth');
 page.chip = document.getElementById('trip-news');
-page.map = document.getElementById('pin-map');
-page.scene = document.getElementById('journey');
-page.stage = document.getElementById('journey-stage');
-page.card = document.getElementById('journey-news');
-document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => page.go(Number(b.dataset.step))));
-document.getElementById('leave').addEventListener('input', (e) => {
-  page.setState({ leave: Number(e.target.value) });
-  e.target.setAttribute('aria-valuetext', page.values().leaveAt + ' PM');
-});
 page.start();
