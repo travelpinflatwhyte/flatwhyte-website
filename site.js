@@ -27,6 +27,7 @@ const DAY = 'images/earth-day' + SMALL + '.webp';
 const MAPS = 'images/earth-maps' + SMALL + '.jpg'; // red: city lights, green: height, blue: clouds
 // Small Earth images that show first, while the full ones load.
 const FIRST = ['images/earth-day-first.webp', 'images/earth-maps-first.jpg'];
+const LIFT = 0.52; // keeps the plane high on the globe, where it shows first
 const LEG = 11; // seconds for each trip
 const HOME_NEWS = ['Landed. Mum knows.', 'Landed. Dad can sleep.', 'Landed. Your sister saw.', 'Landed. The kids know.', 'Landed. Everyone knows.', 'Landed. Home again.'];
 const VERT = `#version 300 es
@@ -198,7 +199,7 @@ class Page extends View {
     if (d < -Math.PI) d += 2 * Math.PI;
     this.spin += (this.spin === undefined ? 0 : d) * k;
     if (Number.isNaN(this.spin)) this.spin = -lon;
-    this.tilt = (this.tilt || 0) + (lat - 0.2 - (this.tilt || 0)) * k;
+    this.tilt = (this.tilt || 0) + (lat - LIFT - (this.tilt || 0)) * k;
   }
 
   async loadEarth() {
@@ -346,7 +347,7 @@ class Page extends View {
     if (chip && chip.offsetParent) {
       const room = chip.offsetParent.clientWidth, w = chip.offsetWidth, h = chip.offsetHeight;
       const x = room / 2 - css / 2 + pos[0] / size, y = pos[1] / size;
-      chip.style.transform = 'translate(' + Math.max(12, Math.min(room - w - 12, x - w / 2)).toFixed(1) + 'px,' + Math.max(4, y - h - 26).toFixed(1) + 'px)';
+      chip.style.transform = 'translate(' + Math.max(12, Math.min(room - w - 12, x - w / 2)).toFixed(1) + 'px,' + (room < 600 && now.leg < 4 ? y + 48 : Math.max(4, y - h - 26)).toFixed(1) + 'px)';
       chip.style.opacity = shown(pos) ? 1 : 0;
     }
   }
