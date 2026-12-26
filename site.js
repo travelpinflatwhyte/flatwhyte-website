@@ -25,6 +25,8 @@ const LAND = 'AAAAAAAAf4AP/gAAAAAAAAAAAAAAAAAAAAAAAX/z///+AAAAAAAABAAAAAAAAAAAAA
 const SMALL = Math.min(screen.width, screen.height) < 700 ? '-small' : '';
 const DAY = 'images/earth-day' + SMALL + '.webp';
 const MAPS = 'images/earth-maps' + SMALL + '.jpg'; // red: city lights, green: height, blue: clouds
+// Small Earth images that show first, while the full ones load.
+const FIRST = ['images/earth-day-first.webp', 'images/earth-maps-first.jpg'];
 const LEG = 11; // seconds for each trip
 const HOME_NEWS = ['Landed. Mum knows.', 'Landed. Dad can sleep.', 'Landed. Your sister saw.', 'Landed. The kids know.', 'Landed. Everyone knows.', 'Landed. Home again.'];
 const VERT = `#version 300 es
@@ -128,7 +130,6 @@ class Page extends View {
     this.nudge = 0;
     this.rest = 9;
     this.aim(0.45, 1);
-    this.loadEarth();
     this.clock = this.quiet.matches ? LEG * 0.5 : 0;
     this.last = 0;
     this.seen = true;
@@ -161,12 +162,13 @@ class Page extends View {
     if (this.map) this.size.observe(this.map);
     this.drawMap();
     this.wake();
+    this.loadEarth();
   }
 
   frame(now) {
     const dt = this.last ? Math.min(60, now - this.last) / 1000 : 0;
     this.last = now;
-    this.clock += dt;
+    if (this.gl || this.dotted) this.clock += dt;
     if (this.drag == null) {
       this.rest += dt;
       if (this.rest > 2.5) this.nudge *= Math.exp(-dt * 1.4);
@@ -201,14 +203,15 @@ class Page extends View {
 
   async loadEarth() {
     const cv = this.earth, gl = cv && cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
-    if (!gl) return;
+    if (!gl) { this.useDots(); return; }
     try {
       const get = async (src) => {
         const res = await fetch(src);
         if (!res.ok) throw new Error('image ' + res.status);
         return createImageBitmap(await res.blob());
       };
-      const pics = await Promise.all([get(DAY), get(MAPS)]);
+      const load = (list) => Promise.all(list.map(get));
+      const pics = await load(FIRST);
       const make = (type, src) => {
         const o = gl.createShader(type);
         gl.shaderSource(o, src); gl.compileShader(o);
@@ -222,7 +225,7 @@ class Page extends View {
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link');
       gl.useProgram(pr);
       const most = gl.getExtension('EXT_texture_filter_anisotropic');
-      pics.forEach((pic, k) => {
+      const put = (pic, k) => {
         gl.activeTexture(gl.TEXTURE0 + k);
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic);
@@ -233,14 +236,27 @@ class Page extends View {
         if (most) gl.texParameterf(gl.TEXTURE_2D, most.TEXTURE_MAX_ANISOTROPY_EXT, 8);
         gl.uniform1i(gl.getUniformLocation(pr, k ? 'maps' : 'day'), k);
         pic.close();
-      });
+      };
+      pics.forEach(put);
       this.gl = gl;
       this.set = { turn: gl.getUniformLocation(pr, 'turn'), sun: gl.getUniformLocation(pr, 'sun'), drift: gl.getUniformLocation(pr, 'drift') };
-      cv.addEventListener('webglcontextlost', () => { this.gl = null; });
-      if (this.quiet.matches || !this.seen) this.drawGlobe();
+      cv.addEventListener('webglcontextlost', () => { this.gl = null; this.useDots(); });
+      this.reveal();
+      // Now the sharp images. If they fail, the first ones stay.
+      load([DAY, MAPS]).then((full) => { if (this.gl) { full.forEach(put); this.drawGlobe(); } }).catch(() => {});
     } catch (e) {
-      this.gl = null; // the dotted globe stays
+      this.gl = null;
+      this.useDots();
     }
+  }
+
+  // Only for browsers that can't draw the real Earth.
+  useDots() { this.dotted = true; this.reveal(); }
+
+  reveal() {
+    this.drawGlobe();
+    this.earth.style.opacity = 1;
+    this.globe.style.opacity = 1;
   }
 
   // The point on Earth with the sun straight overhead right now.
@@ -254,7 +270,7 @@ class Page extends View {
 
   drawGlobe() {
     const cv = this.globe;
-    if (!cv || !this.legs) return;
+    if (!cv || !this.legs || !(this.gl || this.dotted)) return;
     const css = cv.clientWidth || 860, S = 860, px = Math.min(1800, Math.round(css * Math.min(2, window.devicePixelRatio || 1)));
     if (cv.width !== px) { cv.width = px; cv.height = px; }
     const c = cv.getContext('2d'), R = 335, m = S / 2, size = S / css;
