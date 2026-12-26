@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flatwhyte: software for people in motion</title>
+<meta name="description" content="Flatwhyte makes Travelpin, the iPhone app that stays with you from your front door to the arrivals hall.">
+<link rel="canonical" href="https://flatwhyte.tech/">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flatwhyte.tech/">
+<meta property="og:title" content="Software for people in motion">
+<meta property="og:description" content="Flatwhyte makes Travelpin, the iPhone app that stays with you from your front door to the arrivals hall.">
+<meta property="og:image" content="https://flatwhyte.tech/images/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon-apple.png">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+html{-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:#f5f5f7}
+a{color:#0b62d6}a:hover{color:#084aa3}
+a:focus-visible,button:focus-visible{outline:3px solid #0b62d6;outline-offset:4px}
+</style>
+<script src="site.js" defer></script>
+</head>
+<body>
+<main style="font-family: Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif; color: #1d1d1f; background: #f5f5f7; font-size: 18px; line-height: 1.5; overflow: hidden">
+
+<section id="top" style="background: #ffffff; color: #1d1d1f; overflow: hidden">
+<header style="max-width: 1100px; margin: 0 auto; padding: 0 clamp(20px, 3.2vw, 40px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 32px">
+<a href="#top" style="color: #1d1d1f; font-weight: 650; font-size: 19px; letter-spacing: -0.03em; text-decoration: none; line-height: 52px">flatwhyte</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 0 32px; font-size: 14px">
+<a href="#travelpin" style="color: #1d1d1f; text-decoration: none; line-height: 52px">Travelpin</a>
+<a href="#built" style="color: #1d1d1f; text-decoration: none; line-height: 52px">How it’s built</a>
+<a href="#contact" style="color: #1d1d1f; text-decoration: none; line-height: 52px">Contact</a>
+</nav>
+</header>
+<div style="max-width: 1100px; margin: 0 auto; padding: 88px clamp(20px, 3.2vw, 40px) 0; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; position: relative; z-index: 1">
+<h1 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; max-width: 11em; font-size: clamp(44px, 7.4vw, 96px); line-height: 1.02; letter-spacing: -0.045em">Software for people in motion.</h1>
+<p style="margin: 0; max-width: 27em; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.4; color: #55565c; text-wrap: balance">Flatwhyte makes Travelpin, the iPhone app that stays with you from your front door to the arrivals hall.</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 28px; padding-top: 8px">
+<a href="https://travelpinapp.com" style="background: #1d1d1f; color: #ffffff; text-decoration: none; font-weight: 550; padding: 11px 24px; border-radius: 999px">See Travelpin</a>
+<a href="#contact" style="color: #0b62d6; line-height: 44px; text-underline-offset: 5px">Talk to us</a>
+</div>
+</div>
+<div style="position: relative; height: clamp(350px, 52vw, 720px); margin-top: clamp(-64px, -4.5vw, -20px); overflow: hidden">
+<canvas id="earth" aria-hidden="true" style="position: absolute; left: 50%; top: 0; width: clamp(500px, 78vw, 1080px); aspect-ratio: 1; transform: translateX(-50%)"></canvas>
+<canvas id="globe" role="img" aria-label="The Earth from space, lit by the sun as it is right now, with city lights on the night side. A plane flies from Delhi to London, then on around the world, one trip at a time. Drag to turn it." style="position: absolute; left: 50%; top: 0; width: clamp(500px, 78vw, 1080px); aspect-ratio: 1; transform: translateX(-50%); cursor: grab; touch-action: pan-y"></canvas>
+<div id="trip-news" aria-hidden="true" style="position: absolute; left: 0; top: 0; pointer-events: none; background: #ffffff; color: #1d1d1f; border-radius: 16px; padding: 9px 16px 10px; box-shadow: 0 10px 30px rgba(4,10,30,0.35); white-space: nowrap; text-align: left; line-height: 1.3">
+<div style="font-size: 16px; font-weight: 650; letter-spacing: -0.015em" data-text="tripNews">Through security</div>
+<div style="font-size: 13px; color: #55565c" data-text="tripName">Delhi to London</div>
+</div>
+</div>
+</section>
+
+<section id="travelpin" style="background: #f5f5f7">
+<div style="max-width: 1100px; margin: 0 auto; padding: 144px clamp(20px, 3.2vw, 40px) 112px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center">
+<h2 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; max-width: 13em; font-size: clamp(38px, 5.8vw, 76px); letter-spacing: -0.045em">We take something stressful and make it simple.</h2>
+<p style="margin: 0; max-width: 27em; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.4; color: #55565c; text-wrap: balance">We started with flying. Travelpin is live on the App Store, and free for your first three trips.</p>
+<a href="https://apps.apple.com/us/app/travelpin-by-flatwhyte/id6758201082" style="font-size: 20px; line-height: 44px; text-underline-offset: 5px">Get Travelpin</a>
+</div>
+</section>
+
+<section aria-label="What Travelpin does" style="background: #f5f5f7">
+<div style="max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 2vw, 24px) 136px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="background: linear-gradient(118deg, #8a2340 0%, #5b2a63 48%, #1f3f92 100%); color: #ffffff; border-radius: 28px; padding-top: clamp(48px, 6vw, 80px); display: flex; flex-direction: column; align-items: center; gap: clamp(40px, 5vw, 64px); text-align: center; overflow: hidden">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 20px">
+<h3 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; font-size: clamp(34px, 4.6vw, 60px)">The whole trip in one app.</h3>
+<p style="margin: 0; max-width: 27em; font-size: 20px; line-height: 1.4; text-wrap: balance">Your flight, your packing and the places you loved, side by side.</p>
+</div>
+<div style="align-self: stretch; display: flex; justify-content: center; align-items: flex-start; height: clamp(400px, 47vw, 600px)">
+<img src="images/app-pins.webp" width="498" height="1024" loading="lazy" decoding="async" alt="Travelpin on iPhone: a pin saved at a restaurant in Tampa, with a map, mood tags and a note" style="flex: none; display: block; width: clamp(200px, 23vw, 300px); height: auto; margin: clamp(48px, 6vw, 84px) -14px 0 0">
+<img src="images/app-leave-by.webp" width="487" height="1001" loading="lazy" decoding="async" alt="Travelpin on iPhone: flight AA 8852 from Newark to Madrid, on time, with a leave-by time of 9:00 PM" style="flex: none; display: block; position: relative; z-index: 1; width: clamp(240px, 27.5vw, 352px); height: auto; filter: drop-shadow(0 24px 40px rgba(10,8,30,0.45))">
+<img src="images/app-packing.webp" width="487" height="1002" loading="lazy" decoding="async" alt="Travelpin on iPhone: a packing checklist for Madrid, sorted into documents and electronics" style="flex: none; display: block; width: clamp(200px, 23vw, 300px); height: auto; margin: clamp(48px, 6vw, 84px) 0 0 -14px">
+</div>
+</div>
+
+<div style="background: #ffffff; border-radius: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 0 32px; align-items: center; overflow: hidden">
+<div style="min-width: 0; padding: clamp(48px, 5.500vw, 72px) clamp(20px, 4vw, 52px); display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+<h3 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; font-size: clamp(34px, 4.2vw, 54px)">Everyone knows you’re okay.</h3>
+<p style="margin: 0; max-width: 24em; font-size: 20px; line-height: 1.4; color: #55565c; text-wrap: pretty">Tap once at each step. The people following you see it straight away, and can watch the flight live.</p>
+<svg viewBox="0 0 640 260" aria-hidden="true" style="display: block; width: 100%; height: auto; margin-top: 8px; overflow: visible">
+<path d="M20 230Q320 -170 620 230" fill="none" stroke="#dcdde1" stroke-width="3"></path>
+<path d="M20 230Q170 30 320 30" fill="none" stroke="#0b62d6" stroke-width="4" stroke-linecap="round" data-set="d=trail"></path>
+<circle cx="20" cy="230" r="6" fill="#0b62d6" data-set="cx=nodes.0.x;cy=nodes.0.y;fill=nodes.0.fill"></circle>
+<circle cx="170" cy="80" r="6" fill="#0b62d6" data-set="cx=nodes.1.x;cy=nodes.1.y;fill=nodes.1.fill"></circle>
+<circle cx="320" cy="30" r="6" fill="#0b62d6" data-set="cx=nodes.2.x;cy=nodes.2.y;fill=nodes.2.fill"></circle>
+<circle cx="470" cy="80" r="6" fill="#c9cbd1" data-set="cx=nodes.3.x;cy=nodes.3.y;fill=nodes.3.fill"></circle>
+<circle cx="620" cy="230" r="6" fill="#c9cbd1" data-set="cx=nodes.4.x;cy=nodes.4.y;fill=nodes.4.fill"></circle>
+<circle cx="320" cy="30" r="20" fill="#0b62d6" fill-opacity="0.16" data-set="cx=px;cy=py"></circle>
+<circle cx="320" cy="30" r="10" fill="#0b62d6" data-set="cx=px;cy=py"></circle>
+</svg>
+<p aria-live="polite" style="margin: 0; align-self: stretch; text-align: center; min-height: 2.5em; font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance" data-text="message">They’re through security.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 2px; background: #f0f0f3; border-radius: 26px; padding: 4px">
+<button type="button" data-step="0" aria-pressed="false" style="font: inherit; font-size: 14px; font-weight: 550; color: #1d1d1f; background: transparent; border: 0; border-radius: 999px; min-height: 44px; padding: 0 9px; cursor: pointer" data-set=".color=steps.0.ink;.background=steps.0.fill;aria-pressed=steps.0.on" data-text="steps.0.label">In the cab</button>
+<button type="button" data-step="1" aria-pressed="false" style="font: inherit; font-size: 14px; font-weight: 550; color: #1d1d1f; background: transparent; border: 0; border-radius: 999px; min-height: 44px; padding: 0 9px; cursor: pointer" data-set=".color=steps.1.ink;.background=steps.1.fill;aria-pressed=steps.1.on" data-text="steps.1.label">At the airport</button>
+<button type="button" data-step="2" aria-pressed="true" style="font: inherit; font-size: 14px; font-weight: 550; color: #ffffff; background: #1d1d1f; border: 0; border-radius: 999px; min-height: 44px; padding: 0 9px; cursor: pointer" data-set=".color=steps.2.ink;.background=steps.2.fill;aria-pressed=steps.2.on" data-text="steps.2.label">Security done</button>
+<button type="button" data-step="3" aria-pressed="false" style="font: inherit; font-size: 14px; font-weight: 550; color: #1d1d1f; background: transparent; border: 0; border-radius: 999px; min-height: 44px; padding: 0 9px; cursor: pointer" data-set=".color=steps.3.ink;.background=steps.3.fill;aria-pressed=steps.3.on" data-text="steps.3.label">On board</button>
+<button type="button" data-step="4" aria-pressed="false" style="font: inherit; font-size: 14px; font-weight: 550; color: #1d1d1f; background: transparent; border: 0; border-radius: 999px; min-height: 44px; padding: 0 9px; cursor: pointer" data-set=".color=steps.4.ink;.background=steps.4.fill;aria-pressed=steps.4.on" data-text="steps.4.label">Landed</button>
+</div>
+</div>
+<div style="min-width: 0; align-self: end; height: clamp(350px, 49vw, 620px); display: flex; justify-content: center; align-items: flex-start; padding-top: clamp(0px, 4vw, 48px); box-sizing: border-box; overflow: hidden">
+<img src="images/app-following.webp" width="916" height="1023" loading="lazy" decoding="async" alt="Travelpin on two iPhones: following a flight from Dallas to Atlanta, and a live map of a flight north from Australia" style="flex: none; display: block; width: min(94%, 600px); height: auto">
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px">
+<div style="background: #1d1d1f; color: #ffffff; border-radius: 28px; padding: 64px clamp(20px, 3vw, 40px) 44px; min-height: 560px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; text-align: center">
+<div style="display: flex; flex-direction: column; gap: 12px; align-items: center">
+<h3 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; font-size: clamp(30px, 3.2vw, 42px)">Know when to leave.</h3>
+<p style="margin: 0; max-width: 23em; color: #b9bac1; text-wrap: balance">An 11:55 PM flight, 45 minutes from the airport. Drag to see what leaving later does.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="font-weight: 600; font-size: clamp(76px, 9.4vw, 124px); line-height: 0.9; letter-spacing: -0.06em; font-variant-numeric: tabular-nums" data-text="leaveAt">9:00</div>
+<p aria-live="polite" style="margin: 0; font-size: 20px; font-weight: 600; line-height: 1.35; color: #a9caff" data-set=".color=moodInk" data-text="mood">Relaxed. No rushing.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; text-align: left">
+<div style="display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #38393e">
+<div style="width: 14.634146341463413%" data-set=".width=wWait"></div>
+<div style="width: 21.951219512195124%; background: #5fd08a" data-set=".width=wDrive"></div>
+<div style="width: 63.41463414634146%; background: #a9caff" data-set=".width=wBuffer;.background=moodInk"></div>
+</div>
+<input type="range" min="1230" max="1350" step="5" value="1260" id="leave" aria-label="Time you leave" aria-valuetext="9:00 PM" style="width: 100%; height: 44px; margin: 0; accent-color: #ffffff; cursor: pointer">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; font-size: 15px; color: #d5d6db; font-variant-numeric: tabular-nums"><span>At the airport <span data-text="arriveAt">9:45</span> PM</span><span><span data-text="spare">2h 10m</span> before departure</span></div>
+</div>
+</div>
+<div style="background: #ffffff; border-radius: 28px; padding-top: 64px; min-height: 540px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; text-align: center; overflow: hidden">
+<div style="padding: 0 clamp(20px, 3.2vw, 40px); display: flex; flex-direction: column; gap: 12px; align-items: center">
+<h3 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; font-size: clamp(30px, 3.2vw, 42px)">Your own map of the world.</h3>
+<p style="margin: 0; max-width: 22em; color: #55565c; text-wrap: balance">Drop a pin anywhere you’ve been. Keep the photos, the mood and the company you were in.</p>
+</div>
+<canvas id="pin-map" role="img" aria-label="A dotted world map with pins in several cities" style="display: block; width: 100%; aspect-ratio: 2.3 / 1; margin-bottom: 40px"></canvas>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="moon" class="dark" style="background: #05060a; color: #ffffff; overflow: hidden">
+<div style="max-width: 1100px; margin: 0 auto; padding: 128px clamp(20px, 3.2vw, 40px) 120px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center">
+<h2 id="moon" style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; font-size: clamp(54px, 11.5vw, 156px); line-height: 0.95; letter-spacing: -0.06em; font-variant-numeric: tabular-nums">153,402 km</h2>
+<p style="margin: 0; max-width: 25em; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.4; color: #b4b6be; text-wrap: balance">Flown by our travellers on their first 100 trips. That’s 40% of the way to the Moon.</p>
+<svg viewBox="0 0 1000 200" role="img" aria-label="A line from the Earth to the Moon, 40 percent complete" style="display: block; width: 100%; height: auto; margin-top: 48px; overflow: visible">
+<path d="M164 100H920" stroke="#3a3d49" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"></path>
+<path d="M164 100H466" stroke="#a9caff" stroke-width="4" stroke-linecap="round"></path>
+<image href="images/earth.webp" x="0" y="18" width="164" height="164"></image>
+<image href="images/moon.webp" x="922" y="66" width="68" height="68"></image>
+<circle cx="466" cy="100" r="22" fill="#a9caff" fill-opacity="0.22"></circle><circle cx="466" cy="100" r="10" fill="#ffffff"></circle>
+</svg>
+</div>
+</section>
+
+<section id="built" style="background: #f5f5f7">
+<div style="max-width: 1180px; margin: 0 auto; padding: 136px clamp(16px, 2vw, 24px) 136px; display: flex; flex-direction: column; gap: 64px">
+<h2 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; align-self: center; max-width: 11em; text-align: center; font-size: clamp(38px, 5.8vw, 76px); letter-spacing: -0.045em">Built to be trusted with your day.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 24px">
+<div style="background: #ffffff; border-radius: 28px; padding: 36px 32px 40px; display: flex; flex-direction: column; gap: 14px">
+<svg viewBox="0 0 48 48" aria-hidden="true" style="width: 52px; height: 52px; margin-bottom: 20px" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="21" width="28" height="20" rx="5"></rect><path d="M16 21v-5a8 8 0 0 1 16 0v5"></path><path d="M24 29v5" stroke="#0b62d6"></path></svg>
+<h3 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; font-size: 25px; line-height: 1.15; letter-spacing: -0.025em">Private by design</h3>
+<p style="margin: 0; color: #55565c; text-wrap: pretty">No ad trackers and no third-party analytics. The photos on your pins stay on your phone unless you share them.</p>
+</div>
+<div style="background: #ffffff; border-radius: 28px; padding: 36px 32px 40px; display: flex; flex-direction: column; gap: 14px">
+<svg viewBox="0 0 48 48" aria-hidden="true" style="width: 52px; height: 52px; margin-bottom: 20px" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19a23 23 0 0 1 32 0"></path><path d="M14.500 26a14 14 0 0 1 19 0"></path><circle cx="24" cy="35" r="2.500" fill="#0b62d6" stroke="#0b62d6"></circle><path d="M9 8l30 32"></path></svg>
+<h3 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; font-size: 25px; line-height: 1.15; letter-spacing: -0.025em">Works without signal</h3>
+<p style="margin: 0; color: #55565c; text-wrap: pretty">Mark a step in airplane mode. It sends itself when you’re back online.</p>
+</div>
+<div style="background: #ffffff; border-radius: 28px; padding: 36px 32px 40px; display: flex; flex-direction: column; gap: 14px">
+<svg viewBox="0 0 48 48" aria-hidden="true" style="width: 52px; height: 52px; margin-bottom: 20px" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="24" height="24" rx="7"></rect><path d="M17 12l1.500-7h11l1.500 7M17 36l1.500 7h11l1.500-7"></path><path d="M24 18v6l4 3" stroke="#0b62d6"></path></svg>
+<h3 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; font-size: 25px; line-height: 1.15; letter-spacing: -0.025em">There when you glance</h3>
+<p style="margin: 0; color: #55565c; text-wrap: pretty">Lock screen, Dynamic Island, Home Screen widget and Apple Watch.</p>
+</div>
+<div style="background: #ffffff; border-radius: 28px; padding: 36px 32px 40px; display: flex; flex-direction: column; gap: 14px">
+<svg viewBox="0 0 48 48" aria-hidden="true" style="width: 52px; height: 52px; margin-bottom: 20px" fill="none" stroke="#1d1d1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"></circle><path d="M17 24.500l5 5 9.500-10.500" stroke="#0b62d6"></path></svg>
+<h3 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; font-size: 25px; line-height: 1.15; letter-spacing: -0.025em">Honest about what it knows</h3>
+<p style="margin: 0; color: #55565c; text-wrap: pretty">If opening hours can’t be confirmed, the app says so. It never guesses.</p>
+</div>
+</div>
+</div>
+</section>
+
+<footer id="contact" style="background: #ffffff">
+<div style="max-width: 1100px; margin: 0 auto; padding: 136px clamp(20px, 3.2vw, 40px) 28px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center">
+<h2 style="margin: 0; font-weight: 650; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; font-size: clamp(50px, 8vw, 104px); letter-spacing: -0.05em">Let’s talk.</h2>
+<p style="margin: 0; max-width: 27em; font-size: clamp(19px, 1.9vw, 24px); line-height: 1.4; color: #55565c; text-wrap: balance">Press, partnerships, investment or a question about the app. It all reaches the founder.</p>
+<a href="mailto:satish@flatwhyte.tech" style="background: #1d1d1f; color: #ffffff; text-decoration: none; font-weight: 550; font-size: 19px; padding: 14px 28px; border-radius: 999px; margin-top: 8px">satish@flatwhyte.tech</a>
+<div style="align-self: stretch; margin-top: 104px; border-top: 1px solid #dcdde1; padding-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 32px; font-size: 14px; color: #55565c">
+<span style="line-height: 44px">© 2026 Flatwhyte Technologies. Earth imagery: NASA, Natural Earth.</span>
+<a href="https://travelpinapp.com" style="color: #55565c; line-height: 44px; text-underline-offset: 4px">travelpinapp.com</a>
+</div>
+</div>
+</footer>
+
+</main>
+</body>
+</html>
