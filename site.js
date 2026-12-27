@@ -140,18 +140,34 @@ class Page extends View {
     if (g) {
       this.watch = new IntersectionObserver((e) => { this.seen = e[e.length - 1].isIntersecting; this.wake(); });
       this.watch.observe(g);
-      this.down = (e) => { this.drag = e.clientX; g.setPointerCapture(e.pointerId); g.style.cursor = 'grabbing'; };
+      this.down = (e) => { this.drag = e.clientX; this.glide = 0; this.at = e.timeStamp; g.setPointerCapture(e.pointerId); g.style.cursor = 'grabbing'; };
       this.move = (e) => {
         if (this.drag == null) return;
-        this.nudge += (e.clientX - this.drag) * 0.005;
+        const by = (e.clientX - this.drag) * 0.005, gap = Math.max(8, e.timeStamp - this.at) / 1000;
+        this.nudge += by;
+        this.glide = Math.max(-4, Math.min(4, (this.glide + by / gap) / 2));
+        this.at = e.timeStamp;
         this.drag = e.clientX;
         if (this.quiet.matches) this.drawGlobe();
       };
-      this.up = () => { this.drag = null; this.rest = 0; g.style.cursor = 'grab'; };
+      this.up = (e) => {
+        // Keep turning after a flick, but not after a pause or when motion is reduced.
+        if (this.drag != null && (e.timeStamp - this.at > 90 || this.quiet.matches)) this.glide = 0;
+        this.drag = null; this.rest = 0; g.style.cursor = 'grab'; };
       g.addEventListener('pointerdown', this.down);
       g.addEventListener('pointermove', this.move);
       g.addEventListener('pointerup', this.up);
       g.addEventListener('pointercancel', this.up);
+    }
+    const hand = document.querySelector('.wave');
+    if (hand) {
+      const hello = new IntersectionObserver((e) => {
+        if (!e[e.length - 1].isIntersecting) return;
+        hello.disconnect();
+        setTimeout(() => hand.parentNode.classList.add('hi'), 500);
+      }, { threshold: 1, rootMargin: '0px 0px -8% 0px' });
+      hello.observe(hand.parentNode);
+      hand.addEventListener('animationend', () => hand.parentNode.classList.remove('hi'));
     }
     this.size = new ResizeObserver(() => this.drawGlobe());
     if (this.globe) this.size.observe(this.globe);
@@ -165,6 +181,8 @@ class Page extends View {
     if (this.gl || this.dotted) this.clock += dt;
     if (this.drag == null) {
       this.rest += dt;
+      this.nudge += (this.glide || 0) * dt;
+      this.glide = (this.glide || 0) * Math.exp(-dt * 2.6);
       if (this.rest > 2.5) this.nudge *= Math.exp(-dt * 1.4);
     }
     const flight = this.trip();
